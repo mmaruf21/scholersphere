@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScholarSphere — দাখিল ২৭</title>
+  <style>
+    :root {
+      --bg: #0b1020; --card: #131b33; --card2: #1a2444; --text: #eef2ff;
+      --muted: #9aa7c7; --accent: #4f7cff; --ok: #22c55e;
+      --border: rgba(255,255,255,.09);
+    }
+    [data-theme="light"] {
+      --bg: #f3f6fc; --card: #ffffff; --card2: #eef2ff; --text: #0f172a;
+      --muted: #475569; --accent: #2563eb; --border: rgba(15,23,42,.12);
+    }
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; padding: 14px 16px; background: var(--card); border-bottom: 1px solid var(--border); }
+    .brand { font-weight: 800; font-size: 18px; }
+  </style>
+</head>
+<style>
+  button, select, input { background: var(--card2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+  button { cursor: pointer; font-weight: 600; }
+  button.primary { background: var(--accent); color: #fff; border: none; }
+  main { max-width: 920px; margin: 0 auto; padding: 14px; }
+  .tab { display: none; } .tab.active { display: block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+  .big-num { font-size: 26px; font-weight: 800; margin-top: 6px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  nav.bottom { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-top: 1px solid var(--border); padding: 6px; }
+  nav.bottom button { background: none; border: none; padding: 8px 4px; font-size: 12px; opacity: .7; }
+  nav.bottom button.active { opacity: 1; background: var(--card2); color: var(--accent); }
+</style>
+<body>
+  <header><div class="brand">🎓 ScholarSphere</div><div class="row"><span id="countdown" class="muted"></span><button onclick="toggleTheme()">🌓</button></div></header>
+  <main>
+    <section id="home" class="tab active">
+      <div class="grid">
+        <div class="card"><div class="muted">আজকের ফোকাস</div><div class="big-num" id="focusMin">0 মিনিট</div></div>
+        <div class="card"><div class="muted">স্টাডি স্ট্রিক</div><div class="big-num" id="streakDays">1 দিন</div></div>
+        <div class="card"><div class="muted">গড় মক স্কোর</div><div class="big-num" id="avgScore">0%</div></div>
+      </div>
+      <div class="card"><h3>⏱️ ফোকাস টাইমার</h3><div class="big-num" id="timerDisp">25:00</div><div class="row" style="margin-top:10px"><button class="primary" onclick="startTimer()">শুরু</button><button onclick="pauseTimer()">বিরতি</button><button onclick="logFocus(25)">+25 মিনিট সেভ</button></div></div>
+      <div class="card"><h3>✅ টু-ডু</h3><div class="row"><input id="todoInput" placeholder="নতুন টাস্ক..." style="flex:1" /><button class="primary" onclick="addTodo()">যোগ</button></div><div id="todoList" style="margin-top:10px"></div></div>
+    </section>
+    <section id="syllabus" class="tab">
+      <div class="card"><h3>📚 দাখিল ২৭ সিলেবাস</h3><select id="groupSel" onchange="renderSyllabus()"><option value="common">সাধারণ</option><option value="science">বিজ্ঞান</option><option value="humanities">মানবিক</option></select><div id="syllabusList"></div></div>
+    </section>
+    <section id="mocktest" class="tab">
+      <div class="card"><h3>📝 মক টেস্ট</h3><div class="row"><select id="quizSub"><option value="quran">কুরআন</option><option value="math">গণিত</option><option value="physics">পদার্থবিজ্ঞান</option><option value="history">ইতিহাস</option></select><button class="primary" onclick="startQuiz()">শুরু</button><button onclick="renderRevision()">রিভিশন (<span id="revCount">0</span>)</button></div><div id="quizArea" style="margin-top:14px"></div></div>
+    </section>
+    <section id="analytics" class="tab">
+      <div class="card"><h3>📊 সাপ্তাহিক চার্ট</h3><div id="weekChart" style="display:flex;align-items:flex-end;gap:8px;height:140px"></div></div>
+      <div class="card"><h3>📌 বিষয়ভিত্তিক অগ্রগতি</h3><div id="analyticsSub"></div></div>
+    </section>
+    <section id="hub" class="tab">
+      <div class="card"><h3>💬 গ্রুপ চ্যাট</h3><div id="chatBox" style="max-height:220px;overflow:auto"></div><div class="row"><input id="chatInput" placeholder="মেসেজ..." style="flex:1" /><button class="primary" onclick="sendChat()">পাঠান</button></div></div>
+      <div class="card"><h3>🤖 এআই হেল্পার</h3><div class="row"><input id="aiInput" placeholder="প্রশ্ন..." style="flex:1" /><button class="primary" onclick="askAI()">সমাধান</button></div><p id="aiOut" class="muted"></p></div>
+    </section>
+  </main>
+  <nav class="bottom">
+    <button class="active" onclick="switchTab('home',this)">🏠 হোম</button><button onclick="switchTab('syllabus',this)">📚 সিলেবাস</button><button onclick="switchTab('mocktest',this)">📝 মক</button><button onclick="switchTab('analytics',this)">📊 চার্ট</button><button onclick="switchTab('hub',this)">💬 চ্যাট</button>
+  </nav>
+  <script>
+    const DB = JSON.parse(localStorage.getItem('ss_db') || 'null') || {
+      focus: 0, streak: 1, scores: [], week: [20,35,15,40,30,25,10],
+      todos: [], chats: [{u:'সিস্টেম', t:'স্বাগতম!'}], rev: [],
+      prog: {'কুরআন মাজীদ':20,'হাদিস শরীফ':15,'আরবি ১ম ও ২য়':10,'গণিত':25,'ইংরেজি':30,'পদার্থবিজ্ঞান':10,'রসায়ন':10,'জীববিজ্ঞান':15,'ইতিহাস':20,'পৌরনীতি':15,'অর্থনীতি':10}
+    };
+    const GROUPS = { common:['কুরআন মাজীদ','হাদিস শরীফ','আরবি ১ম ও ২য়','গণিত','ইংরেজি'], science:['পদার্থবিজ্ঞান','রসায়ন','জীববিজ্ঞান','গণিত'], humanities:['ইতিহাস','পৌরনীতি','অর্থনীতি','ইংরেজি'] };
+    const BANK = { quran:[{q:'ওহি শব্দের অর্থ কী?',o:['বার্তা','কবিতা','আইন','ইতিহাস'],a:0}], math:[{q:'log10(100) কত?',o:['1','2','10','100'],a:1}], physics:[{q:'গতির SI একক কী?',o:['m/s','kg','N','J'],a:0}], history:[{q:'স্বাধীনতা দিবস কবে?',o:['২১ ফেব্রুয়ারি','২৬ মার্চ','১৬ ডিসেম্বর','১ বৈশাখ'],a:1}] };
+    const save = () => localStorage.setItem('ss_db', JSON.stringify(DB));
+    function toggleTheme(){ const h=document.documentElement; h.dataset.theme=h.dataset.theme==='dark'?'light':'dark'; }
+    function switchTab(id,b){ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('nav.bottom button').forEach(x=>x.classList.remove('active')); if(b)b.classList.add('active'); renderAll(); }
+    let sec=1500,iv=null;
+    const updTimer=()=>timerDisp.textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+    function startTimer(){ if(iv)return; iv=setInterval(()=>{ if(sec>0){sec--;updTimer();}else{clearInterval(iv);iv=null;logFocus(25);} },1000); }
+    function pauseTimer(){ clearInterval(iv); iv=null; }
+    function logFocus(m){ DB.focus+=m; DB.week[new Date().getDay()]+=m; save(); renderAll(); }
+    function addTodo(){ if(!todoInput.value.trim())return; DB.todos.push({t:todoInput.value.trim(),d:false}); todoInput.value=''; save(); renderTodos(); }
+    function toggleTodo(i){ DB.todos[i].d=!DB.todos[i].d; save(); renderTodos(); }
+    function renderTodos(){ todoList.innerHTML=DB.todos.map((x,i)=>`<div class="row"><input type="checkbox" ${x.d?'checked':''} onchange="toggleTodo(${i})"><span>${x.t}</span></div>`).join(''); }
+    function renderSyllabus(){ const s=GROUPS[groupSel.value]; syllabusList.innerHTML=s.map(k=>`<div style="margin:8px 0"><b>${k}</b> ${DB.prog[k]??0}%<input type="range" min="0" max="100" value="${DB.prog[k]??0}" style="width:100%" oninput="DB.prog['${k}']=+this.value;save();renderAnalytics()"></div>`).join(''); }
+    let qIdx=0,qScore=0,qList=[];
+    function startQuiz(){ qList=BANK[quizSub.value]||[]; qIdx=0; qScore=0; renderQ(); }
+    function renderQ(){ if(qIdx>=qList.length){ const p=qList.length?Math.round(qScore/qList.length*100):0; DB.scores.push(p); save(); quizArea.innerHTML=`<h4>স্কোর: ${p}%</h4>`; renderAll(); return; } const it=qList[qIdx]; quizArea.innerHTML=`<h4>${it.q}</h4>`+it.o.map((o,i)=>`<button style="display:block;width:100%;margin:6px 0;text-align:left" onclick="ansQ(${i})">${o}</button>`).join(''); }
+    function ansQ(i){ const it=qList[qIdx]; if(i===it.a)qScore++; else DB.rev.push(it.q); save(); qIdx++; renderQ(); }
+    function renderRevision(){ quizArea.innerHTML=DB.rev.length?DB.rev.map(x=>`<div>${x}</div>`).join(''):'কোনো ভুল প্রশ্ন নেই।'; }
+    function renderAnalytics(){ const d=['শনি','রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র'],m=Math.max(...DB.week,1); weekChart.innerHTML=DB.week.map((v,i)=>`<div style="flex:1;text-align:center"><div style="height:${Math.round(v/m*110)}px;background:var(--accent);border-radius:8px"></div><small>${d[i]}</small></div>`).join(''); analyticsSub.innerHTML=Object.entries(DB.prog).map(([k,v])=>`<div>${k}: ${v}%</div>`).join(''); }
+    function sendChat(){ if(!chatInput.value.trim())return; DB.chats.push({u:'আপনি',t:chatInput.value.trim()}); chatInput.value=''; save(); renderChat(); }
+    function renderChat(){ chatBox.innerHTML=DB.chats.map(m=>`<div><b>${m.u}:</b> ${m.t}</div>`).join(''); }
+    function askAI(){ const t=aiInput.value.trim(); aiOut.textContent=t?`"${t}" এর মূল সংজ্ঞা ও বোর্ড প্রশ্ন আগে প্র্যাকটিস করুন।`:'প্রশ্ন লিখুন।'; }
+    function renderAll(){ focusMin.textContent=`${DB.focus} মিনিট`; streakDays.textContent=`${DB.streak} দিন`; avgScore.textContent=`${DB.scores.length?Math.round(DB.scores.reduce((a,b)=>a+b,0)/DB.scores.length):0}%`; revCount.textContent=DB.rev.length; const now=new Date(),tg=new Date(now.getFullYear(),2,14); if(tg<now)tg.setFullYear(tg.getFullYear()+1); countdown.textContent=`⏳ ${Math.ceil((tg-now)/86400000)} দিন`; renderTodos(); renderSyllabus(); renderAnalytics(); renderChat(); }
+    updTimer(); renderAll();
+  </script>
+</body>
+</html>
